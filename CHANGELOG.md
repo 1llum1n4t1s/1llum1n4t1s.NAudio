@@ -9,6 +9,15 @@ GitHub Release にはこの `CHANGELOG.md` を使用します。
 
 ## [Unreleased]
 
+### Changed
+
+- upstream NAudio `main` の `0776b81a` までを取り込みました。
+
+### Fixed
+
+- `WasapiOut` / `WasapiPlayer` の `Dispose` が、停止済みでも再生スレッドの終了（`PlaybackStopped` ハンドラーを含む）を待たずに返ることがある問題を修正しました。(#970, #1521)
+- `WaveOut` / `WaveOutWindow` の `Stop()` の後にバッファーが再びデバイスへ積まれ、破棄時の解放に失敗することがある問題を修正しました。(#1515, #1516)
+
 ## [4.0.11] - 2026-11-15
 
 ### Added

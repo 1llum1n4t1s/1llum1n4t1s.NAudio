@@ -914,11 +914,17 @@ public class WasapiPlayer : IWavePlayer, IWavePosition, IWaveLatency, IAsyncDisp
     }
 
     /// <summary>
-    /// Stops playback (blocking) and releases all resources.
+    /// Stops playback, waits for the playback thread to exit, and releases all resources.
     /// </summary>
+    /// <remarks>
+    /// When the <see cref="PlaybackStopped"/> event is posted to a captured <see cref="System.Threading.SynchronizationContext"/>,
+    /// this does not wait for the handler to run. If called from a handler raised on the playback thread itself,
+    /// it does not wait for that thread, so it can be called from the handler without deadlocking.
+    /// </remarks>
     public void Dispose()
     {
         Stop();
+        TakePlayThreadToJoin()?.Join();
         DisposeCore();
         GC.SuppressFinalize(this);
     }
@@ -933,15 +939,23 @@ public class WasapiPlayer : IWavePlayer, IWavePosition, IWaveLatency, IAsyncDisp
         {
             playbackState = PlaybackState.Stopped;
             stopEvent.Set();
-            var thread = playThread;
-            if (thread != null && thread != Thread.CurrentThread)
-            {
-                await Task.Run(thread.Join);
-            }
-            Interlocked.CompareExchange(ref playThread, null, thread);
         }
+        var thread = playThread;
+        if (thread != null && thread != Thread.CurrentThread)
+        {
+            await Task.Run(thread.Join);
+        }
+        Interlocked.CompareExchange(ref playThread, null, thread);
         DisposeCore();
         GC.SuppressFinalize(this);
+    }
+
+    // Null when called on the play thread itself (a PlaybackStopped handler raised without a sync context).
+    private Thread? TakePlayThreadToJoin()
+    {
+        var thread = playThread;
+        playThread = null;
+        return thread == Thread.CurrentThread ? null : thread;
     }
 
     private void DisposeCore()
