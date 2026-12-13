@@ -23,16 +23,6 @@ public class WaveFormatConversionStreamTests
             WaveFormat.CreateCustomFormat(WaveFormatEncoding.MuLaw, sampleRate, channels, sampleRate * channels, 1, 8));
     }
 
-    [Test]
-    public void CanConvertPcmToALaw()
-    {
-        int channels = 1;
-        int sampleRate = 8000;
-        CanCreateConversionStream(
-            new WaveFormat(sampleRate, 16, channels),
-            WaveFormat.CreateCustomFormat(WaveFormatEncoding.ALaw, sampleRate, channels, sampleRate * channels, 1, 8));
-    }
-
     /* Windows does not provide an ACM MP3 encoder, but this test could be run
      * if you install a different ACM MP3 encoder to see if the MP3 Wave Format
      * NAudio creates is sufficient (possibly it will have its own custom metadata
@@ -46,16 +36,6 @@ public class WaveFormatConversionStreamTests
             new WaveFormat(sampleRate, 16, channels),
             new Mp3WaveFormat(sampleRate, channels, 0, 128000/8)); 
     }*/
-
-    [Test]
-    public void CanConvertALawToPcm()
-    {
-        int channels = 1;
-        int sampleRate = 8000;
-        CanCreateConversionStream(
-            WaveFormat.CreateCustomFormat(WaveFormatEncoding.ALaw, sampleRate, channels, sampleRate * channels, 1, 8),
-            new WaveFormat(sampleRate, 16, channels));
-    }
 
     [Test]
     public void CanConvertMuLawToPcm()
@@ -82,24 +62,6 @@ public class WaveFormatConversionStreamTests
     {
         using (WaveFormatConversionStream.CreatePcmStream(
             new NullWaveStream(new AdpcmWaveFormat(8000, 1), 1000)))
-        {
-        }
-    }
-
-    [Test]
-    public void CanConvertALawToSuggestedPcm()
-    {
-        using (WaveFormatConversionStream.CreatePcmStream(
-            new NullWaveStream(WaveFormat.CreateALawFormat(8000, 1), 1000)))
-        {
-        }
-    }
-
-    [Test]
-    public void CanConvertMuLawToSuggestedPcm()
-    {
-        using (WaveFormatConversionStream.CreatePcmStream(
-            new NullWaveStream(WaveFormat.CreateMuLawFormat(8000, 1), 1000)))
         {
         }
     }

@@ -261,7 +261,8 @@ public class AiffFileWriter : Stream
     {
         if (WaveFormat.BitsPerSample == 16)
         {
-            writer.Write(BinaryPrimitives.ReverseEndianness((short)(short.MaxValue * sample)));
+            // 範囲外の値は WaveFileWriter と同じく ±1.0 に丸める（丸めないと short への変換で符号が反転する）。
+            writer.Write(BinaryPrimitives.ReverseEndianness((short)(short.MaxValue * Math.Clamp(sample, -1.0f, 1.0f))));
             dataChunkSize += 2;
         }
         else if (WaveFormat.BitsPerSample == 24)

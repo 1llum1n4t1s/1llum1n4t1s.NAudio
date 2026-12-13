@@ -45,6 +45,22 @@ public class AiffFileWriterTests
     }
 
     [Test]
+    public void WriteSample16BitShouldClampOutOfRangeValues()
+    {
+        var format = new WaveFormat(44100, 16, 1);
+
+        var roundTripped = WriteAndRead(format, writer =>
+        {
+            writer.WriteSample(2.0f);
+            writer.WriteSample(-2.0f);
+            writer.WriteSample(float.PositiveInfinity);
+        });
+
+        // 範囲外は +1.0 / -1.0 と同じ値（short.MaxValue と -short.MaxValue）になる
+        Assert.That(roundTripped, Is.EqualTo(new byte[] { 0xFF, 0x7F, 0x01, 0x80, 0xFF, 0x7F }));
+    }
+
+    [Test]
     public void WriteSample24BitShouldRoundTripExpectedPcmValue()
     {
         var format = new WaveFormat(44100, 24, 1);

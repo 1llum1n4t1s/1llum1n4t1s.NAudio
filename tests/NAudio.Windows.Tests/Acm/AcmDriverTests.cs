@@ -36,24 +36,6 @@ public class AcmDriverTests
     }
 
     [Test]
-    public void HasFindByShortNameMethod()
-    {
-        AcmDriver driver = AcmDriver.FindByShortName("WM-AUDIO");
-    }
-
-    [Test]
-    public void CanOpenAndCloseDriver()
-    {
-        IEnumerable<AcmDriver> drivers = AcmDriver.EnumerateAcmDrivers();
-        Assert.That(drivers, Is.Not.Null);
-        foreach (AcmDriver driver in drivers)
-        {
-            driver.Open();
-            driver.Close();
-        }
-    }
-
-    [Test]
     public void CanEnumerateFormatTags()
     {
         foreach (AcmDriver driver in AcmDriver.EnumerateAcmDrivers())

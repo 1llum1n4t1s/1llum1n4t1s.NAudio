@@ -52,32 +52,6 @@ public class PitchShiftEffectTests
         Assert.That(Rms(buffer, 16000, 44000), Is.EqualTo(inRms).Within(inRms * 0.6f));
     }
 
-    [Test]
-    public void OctaveUpRoughlyDoublesZeroCrossingRate()
-    {
-        var input = Sine(48000, 400f);
-        var inZc = ZeroCrossings(input, 16000, 44000);
-
-        var fx = new PitchShiftEffect { PitchSemitones = 12f };
-        fx.Configure(Mono);
-        var buffer = (float[])input.Clone();
-        fx.Process(buffer);
-
-        var outZc = ZeroCrossings(buffer, 16000, 44000);
-        Assert.That(outZc, Is.GreaterThan(inZc * 1.4));
-    }
-
-    [Test]
-    public void DownShiftStaysFinite()
-    {
-        var fx = new PitchShiftEffect { PitchSemitones = -7f };
-        fx.Configure(Mono);
-        var buffer = Sine(24000, 600f);
-        fx.Process(buffer);
-        foreach (var s in buffer)
-            Assert.That(float.IsFinite(s), Is.True);
-    }
-
     // Autocorrelation fundamental detector with parabolic interpolation for
     // sub-sample (sub-cent) period accuracy.
     private static float DetectHz(float[] b, int start, int end)

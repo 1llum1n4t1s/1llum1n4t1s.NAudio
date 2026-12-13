@@ -19,4 +19,4 @@
 
 ## PR ラベル
 
-権限があれば `breaking` / `enhancement` / `bug` / `documentation` のいずれかを付けます。生成ノートから外す PR には `release-notes-skip` を付けます。正式な利用者向け履歴は CHANGELOG.md です。
+権限があれば `breaking` / `enhancement` / `bug` / `documentation` のいずれかを付けます。GitHub の Releases 画面で自動生成するノート（[.github/release.yml](../../.github/release.yml)）から外す PR には `release-notes-skip` を付けます。release ワークフローは CHANGELOG.md から作ったノートを使い、自動生成ノートは使いません。正式な利用者向け履歴は CHANGELOG.md です。

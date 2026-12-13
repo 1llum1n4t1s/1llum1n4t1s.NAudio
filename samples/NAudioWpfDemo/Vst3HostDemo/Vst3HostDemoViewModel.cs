@@ -393,7 +393,7 @@ internal class Vst3HostDemoViewModel : ViewModelBase, IDisposable
         int read;
         while ((read = source.Read(chunk.AsSpan())) > 0)
         {
-            samples.AddRange(chunk.AsSpan(0, read).ToArray());
+            samples.AddRange(chunk.AsSpan(0, read));
         }
         return samples.ToArray();
     }

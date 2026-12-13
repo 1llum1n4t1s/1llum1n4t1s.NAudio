@@ -130,6 +130,7 @@ trim/AOT warning と配布サイズを抑えられます。
 - [macOS での再生](Docs/PlayAudioFileMacOS.md) / [録音](Docs/RecordAudioFileMacOS.md)
 - [VB.NET からの利用](Docs/UsingNAudioFromVB.md)
 - [fork の変更履歴](CHANGELOG.md)
+- [fork のドキュメントサイト（API リファレンスとチュートリアル）](https://1llum1n4t1s.github.io/1llum1n4t1s.NAudio/)
 - [upstream NAudio documentation](https://naudio.github.io/NAudio/)
 
 ## Upstream とライセンス

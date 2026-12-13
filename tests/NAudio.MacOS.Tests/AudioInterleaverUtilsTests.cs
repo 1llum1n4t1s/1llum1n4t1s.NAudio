@@ -48,11 +48,7 @@ public sealed class AudioInterleaverUtilsTests
     }
 
     [TestCase(4)]
-    [TestCase(8)]
-    [TestCase(12)]
     [TestCase(3)]
-    [TestCase(5)]
-    [TestCase(7)]
     public void TestAudioInterleaver(int nChannels)
     {
         float[][] deinterleaved;

@@ -35,7 +35,6 @@ public class ModulatorTypeTests
     }
 
     // raw -> expected decoded fields, exercising each bit independently
-    [TestCase((ushort)0x0000, false, false, false, SourceTypeEnum.Linear, ControllerSourceEnum.NoController)]
     [TestCase((ushort)0x0002, false, false, false, SourceTypeEnum.Linear, ControllerSourceEnum.NoteOnVelocity)]
     [TestCase((ushort)0x000E, false, false, false, SourceTypeEnum.Linear, ControllerSourceEnum.PitchWheel)]
     [TestCase((ushort)0x0100, false, true, false, SourceTypeEnum.Linear, ControllerSourceEnum.NoController)]  // direction

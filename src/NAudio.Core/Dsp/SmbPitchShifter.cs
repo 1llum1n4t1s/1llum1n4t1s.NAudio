@@ -66,6 +66,8 @@ public class SmbPitchShifter
     private readonly float[] gSynFreq = new float[MAX_FRAME_LENGTH];
     private readonly float[] gSynMagn = new float[MAX_FRAME_LENGTH];
     private long gRover;
+    // nFft ごとの Hann 窓。ホップごとに Math.Cos を計算し直さないよう保持する（式と精度は従来と同じ double）
+    private double[] windowCache = [];
 
     /// <summary>
     /// Pitch Shift
@@ -124,9 +126,10 @@ public class SmbPitchShifter
                 gRover = inFifoLatency;
 
                 /* do windowing and re,im interleave */
+                var windowValues = GetWindow(nFft);
                 for (k = 0; k < nFft; k++)
                 {
-                    window = -.5 * Math.Cos(2.0 * Math.PI * k / nFft) + .5;
+                    window = windowValues[k];
                     gFFTworksp[2 * k] = (float)(gInFIFO[k] * window);
                     gFFTworksp[2 * k + 1] = 0.0F;
                 }
@@ -230,7 +233,7 @@ public class SmbPitchShifter
                 /* do windowing and add to output accumulator */
                 for (k = 0; k < nFft; k++)
                 {
-                    window = -.5 * Math.Cos(2.0 * Math.PI * k / nFft) + .5;
+                    window = windowValues[k];
                     gOutputAccum[k] += (float)(2.0 * window * gFFTworksp[2 * k] / (fftFrameSize2 * nOsamp));
                 }
                 for (k = 0; k < stepSize; k++) gOutFIFO[k] = gOutputAccum[k];
@@ -247,6 +250,21 @@ public class SmbPitchShifter
             }
         }
     }
+
+    private double[] GetWindow(int nFft)
+    {
+        if (windowCache.Length != nFft)
+        {
+            var values = new double[Math.Max(nFft, 0)];
+            for (int k = 0; k < values.Length; k++)
+            {
+                values[k] = -.5 * Math.Cos(2.0 * Math.PI * k / nFft) + .5;
+            }
+            windowCache = values;
+        }
+        return windowCache;
+    }
+
     /// <summary>
     /// Short Time Fourier Transform
     /// </summary>

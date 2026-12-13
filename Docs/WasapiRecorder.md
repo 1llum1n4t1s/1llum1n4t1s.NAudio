@@ -3,7 +3,7 @@
 `WasapiRecorder` is NAudio 3's modern WASAPI capture device. It is the recommended way to capture audio through WASAPI, superseding the older [`WasapiCapture` and `WasapiLoopbackCapture`](WasapiLoopbackCapture.md). It adds:
 
 - **Zero-copy capture** — the `DataAvailable` event hands you a `ReadOnlySpan<byte>` directly over the WASAPI buffer.
-- **MMCSS thread priority** — register the capture thread with the Multimedia Class Scheduler Service.
+- **MMCSS thread priority** — register the capture thread (used by `StartRecording` and the `DataAvailable` event) with the Multimedia Class Scheduler Service. `CaptureAsync` does not run on a fixed thread, so it is not registered.
 - **`IAsyncEnumerable` support** — consume captured audio with `await foreach` via `CaptureAsync`.
 - **`IAudioClient3` low-latency capture** — open the stream at the engine's minimum period via `WithLowLatency()`.
 - **A fluent builder** (`WasapiRecorderBuilder`) covering microphone capture and loopback capture.

@@ -19,7 +19,7 @@
     <!-- NuGet has no "documentation URL" field — the nuspec schema has no such
          element, and setting a PackageDocumentationUrl property is silently a
          no-op. <projectUrl> is the only clickable metadata link on the package
-         page besides the repository, so it points at the docs site; nuget.org
+         page besides the repository, so it points at the fork's repository; nuget.org
          still renders a "Source repository" link to GitHub from the <repository>
          element that RepositoryUrl + PublishRepositoryUrl emit below. Each
          package's README (packed via Directory.Build.targets) links both too. -->

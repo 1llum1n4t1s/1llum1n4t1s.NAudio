@@ -74,14 +74,6 @@ public class Mp3FrameTests
     }
 
     [Test]
-    public void CanParseValidMp3Frame()
-    {
-        MemoryStream ms = new MemoryStream(ConstructConsecutiveValidMp3Frames(3));
-        Mp3Frame frame = Mp3Frame.LoadFromStream(ms);
-        Assert.That(frame, Is.Not.Null);
-    }
-
-    [Test]
     public void ParsesExpectedPropertiesFromValidFrame()
     {
         using var ms = new MemoryStream(ConstructConsecutiveValidMp3Frames(3));

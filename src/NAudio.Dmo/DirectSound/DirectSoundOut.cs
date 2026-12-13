@@ -23,6 +23,9 @@ public partial class DirectSoundOut : IWavePlayer
     public event EventHandler<StoppedEventArgs>? PlaybackStopped;
 
     private PlaybackState playbackState;
+    // Stop が呼ばれたことを再生スレッドへ伝える印。再生スレッドが起動直後の初期化で内部ロックを保持している間に
+    // Stop が来ても、再生状態への書き戻しで停止要求が失われないようにする（Play で再生スレッドを起こすたびに解除する）。
+    private volatile bool stopRequested;
     private WaveFormat? waveFormat;
     private int samplesTotalSize;
     private int samplesFrameSize;
@@ -155,6 +158,7 @@ public partial class DirectSoundOut : IWavePlayer
             // -------------------------------------------------------------------------------------
             // Thread that process samples
             // -------------------------------------------------------------------------------------
+            stopRequested = false;
             notifyThread = new Thread(new ThreadStart(PlaybackThreadFunc));
             // put this back to highest when we are confident we don't have any bugs in the thread proc
             notifyThread.Priority = ThreadPriority.Normal;
@@ -165,7 +169,11 @@ public partial class DirectSoundOut : IWavePlayer
 
         lock (m_LockObject)
         {
-            playbackState = PlaybackState.Playing;
+            // 再生スレッドの初期化中に別のスレッドから Stop が呼ばれていたら、停止要求を上書きしない。
+            if (!stopRequested)
+            {
+                playbackState = PlaybackState.Playing;
+            }
         }
     }
 
@@ -174,6 +182,10 @@ public partial class DirectSoundOut : IWavePlayer
     /// </summary>
     public void Stop()
     {
+        // 再生スレッドが初期化などでロックを保持している間の要求も失われないよう、先に印を立てる。
+        // 再生スレッドはロックを手放した後にこの印を確認し、立っていれば再生を始めずに終了する。
+        stopRequested = true;
+
         // Try and tidy up nicely
         if (Monitor.TryEnter(m_LockObject, 50))
         {
@@ -182,13 +194,11 @@ public partial class DirectSoundOut : IWavePlayer
         }
         else
         {
-            // No joy - abort the thread!
-            if (notifyThread != null)
-            {
-                notifyThread = null;
-                // Thread.Abort is not supported on .NET 8+; the thread will
-                // exit on its own when it next checks playbackState.
-            }
+            // ロックを取れなかった（再生スレッドが保持している）場合でも、停止要求を失わないよう
+            // ロックなしで状態だけ書き込む。Thread.Abort は .NET 8+ では使えないので、
+            // 再生スレッドは次に playbackState を確認したときに自分で終了する。
+            playbackState = PlaybackState.Stopped;
+            notifyThread = null;
         }
     }
 
@@ -517,11 +527,20 @@ public partial class DirectSoundOut : IWavePlayer
             int lResult = Feed(samplesTotalSize);
 
             // Incase the previous Feed method returns 0
-            if (lResult > 0)
+            if (lResult > 0 && !stopRequested)
             {
                 lock (m_LockObject)
                 {
-                    playbackState = PlaybackState.Playing;
+                    // 初期化中に Stop が呼ばれていたら、再生状態へ戻さずに finally の後始末へ進む。
+                    if (!stopRequested)
+                    {
+                        playbackState = PlaybackState.Playing;
+                    }
+                }
+
+                if (stopRequested)
+                {
+                    return;
                 }
 
                 DirectSoundException.ThrowIfFailed(secondaryBuffer.Play(0, 0, DirectSoundPlayFlags.DSBPLAY_LOOPING));

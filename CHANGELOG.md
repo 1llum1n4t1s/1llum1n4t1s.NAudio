@@ -12,11 +12,27 @@ GitHub Release にはこの `CHANGELOG.md` を使用します。
 ### Changed
 
 - upstream NAudio `main` の `0776b81a` までを取り込みました。
+- `MixingSampleProvider` が `Read` のたびに入力一覧の配列を確保しないようにしました。
+- `SmbPitchShifter` が窓関数を FFT 長ごとに一度だけ計算するようにし、`SmbPitchShiftingSampleProvider` はモノラルでは右チャンネル用のシフターを作らないようにしました。出力は変わりません。
+- `Pcm32BitToSampleProvider` の変換をベクトル化しました。出力は変わりません。
+- `OffsetSampleProvider` が短い読み飛ばしで 1 秒分の作業配列を確保しないようにしました。
+- `NAudio.Sampler` の `WaveSampleLoader.TryLoad` が、読み込んだサンプルをブロック単位で追加するようにしました。
+- ドキュメントサイトのトップページ、PR テンプレート、`docfx` の編集リンクを fork の情報に合わせました。
+- 各 package の pack 時に、公開済みの版（`4.0.11`。`NAudio.MacOS` は `4.0.11-preview.12`）との API 互換性を検証するようにしました（`EnablePackageValidation`）。既存の公開 API を消す・変える変更は pack が失敗します。基準版は restore 時に nuget.org から取得します。
+- `WasapiRecorder.CaptureAsync` は MMCSS に登録しなくなりました。MMCSS はスレッド単位の登録ですが、非同期イテレーターは `await` の後に別のスレッドで再開されうるため、登録したスレッドと解除するスレッドが一致しないことがありました。`StartRecording` と `DataAvailable` の専用スレッドの経路は従来どおり MMCSS に登録します。
 
 ### Fixed
 
+- `AiffFileWriter.WriteSample` の 16 bit 出力が、-1.0〜1.0 の範囲外の値で符号が反転することがある問題を修正しました（`WaveFileWriter` と同じく範囲内に丸めます）。
+- `DirectSoundOut.Stop` が、再生スレッドの起動直後などに内部ロックを 50 ms 以内に取れないとき、停止要求を失って再生が続くことがある問題を修正しました。
+- `WasapiRecorder.CaptureAsync` の内部の `await` が呼び出し元の同期コンテキスト（UI スレッドなど）へ戻っていた問題を修正しました。
+- `ResamplerDmoStream` のコンストラクターが形式検証などで失敗したとき、作成済みの DMO（COM オブジェクト）が解放されない問題を修正しました。
+- `NAudio.MacOS` の `PropertyListenerHandle` で、リスナーの登録が失敗したとき、内部の辞書に handler が残り続ける問題を修正しました。
+
 - `WasapiOut` / `WasapiPlayer` の `Dispose` が、停止済みでも再生スレッドの終了（`PlaybackStopped` ハンドラーを含む）を待たずに返ることがある問題を修正しました。(#970, #1521)
 - `WaveOut` / `WaveOutWindow` の `Stop()` の後にバッファーが再びデバイスへ積まれ、破棄時の解放に失敗することがある問題を修正しました。(#1515, #1516)
+- 形式ヒントなしの MP4 / FLAC ストリームを Media Foundation へ渡すとき、末尾付近の偶然の一致で `audio/mp3` と誤判定されることがある問題を修正しました（Ogg・MP4・FLAC を先に判定し、MP3 は最後に調べます）。
+- `ResamplerDmoStream` を破棄しても、内部の DMO（COM オブジェクト）がガベージコレクションまで解放されない問題を修正しました。
 
 ## [4.0.11] - 2026-11-15
 

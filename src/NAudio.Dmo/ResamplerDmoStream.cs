@@ -39,25 +39,38 @@ public class ResamplerDmoStream : WaveStream
         inputStream = inputProvider as WaveStream;
         this.outputFormat = outputFormat;
         dmoResampler = new DmoResampler();
-        if (!dmoResampler.MediaObject.SupportsInputWaveFormat(0, inputProvider.WaveFormat))
+        try
         {
-            throw new ArgumentException("Unsupported Input Stream format", nameof(inputProvider));
-        }
+            if (!dmoResampler.MediaObject.SupportsInputWaveFormat(0, inputProvider.WaveFormat))
+            {
+                throw new ArgumentException("Unsupported Input Stream format", nameof(inputProvider));
+            }
 
-        dmoResampler.MediaObject.SetInputWaveFormat(0, inputProvider.WaveFormat);
-        if (!dmoResampler.MediaObject.SupportsOutputWaveFormat(0, outputFormat))
-        {
-            throw new ArgumentException("Unsupported Output Stream format", nameof(outputFormat));
-        }
+            dmoResampler.MediaObject.SetInputWaveFormat(0, inputProvider.WaveFormat);
+            if (!dmoResampler.MediaObject.SupportsOutputWaveFormat(0, outputFormat))
+            {
+                throw new ArgumentException("Unsupported Output Stream format", nameof(outputFormat));
+            }
 
-        dmoResampler.MediaObject.SetOutputWaveFormat(0, outputFormat);
-        if (inputStream != null)
-        {
-            position = InputToOutputPosition(inputStream.Position);
+            dmoResampler.MediaObject.SetOutputWaveFormat(0, outputFormat);
+            if (inputStream != null)
+            {
+                position = InputToOutputPosition(inputStream.Position);
+            }
+            inputMediaBuffer = new MediaBuffer(inputProvider.WaveFormat.AverageBytesPerSecond);
+            outputBuffer = new DmoOutputDataBuffer(outputFormat.AverageBytesPerSecond);
+            outputBufferArray = new[] { outputBuffer };
         }
-        inputMediaBuffer = new MediaBuffer(inputProvider.WaveFormat.AverageBytesPerSecond);
-        outputBuffer = new DmoOutputDataBuffer(outputFormat.AverageBytesPerSecond);
-        outputBufferArray = new[] { outputBuffer };
+        catch
+        {
+            // コンストラクターが失敗するとインスタンスは呼び出し元に渡らず Dispose されないので、
+            // ここまでに作った COM オブジェクトとバッファを解放してから例外を再送出する。
+            dmoResampler.Dispose();
+            dmoResampler = null;
+            inputMediaBuffer?.Dispose();
+            inputMediaBuffer = null;
+            throw;
+        }
     }
 
     /// <summary>
@@ -258,14 +271,16 @@ public class ResamplerDmoStream : WaveStream
     /// <param name="disposing">True if disposing (not from finalizer)</param>
     protected override void Dispose(bool disposing)
     {
+        if (disposing)
+        {
+            // DMO が保持するバッファ参照を先に手放させるため、MediaBuffer より先に COM オブジェクトを解放する。
+            // DmoResampler.Dispose は FinalRelease を 1 回だけ呼び、2 回目以降は何もしない
+            dmoResampler?.Dispose();
+        }
+        dmoResampler = null;
         inputMediaBuffer?.Dispose();
         inputMediaBuffer = null;
         outputBuffer.Dispose();
-        if (dmoResampler != null)
-        {
-            //resampler.Dispose(); s
-            dmoResampler = null;
-        }
         base.Dispose(disposing);
     }
 }

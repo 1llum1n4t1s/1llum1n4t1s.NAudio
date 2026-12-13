@@ -1,5 +1,4 @@
-﻿using System;
-using NUnit.Framework;
+﻿using NUnit.Framework;
 using NAudio.Dmo;
 using System.Diagnostics;
 
@@ -8,18 +7,6 @@ namespace NAudio.Windows.Tests.Dmo;
 [TestFixture]
 public class DmoTests
 {
-    [Test]
-    [Category("IntegrationTest")]
-    public void CanEnumerateAudioEffects()
-    {
-        Debug.WriteLine("Audio Effects:");
-        foreach (var dmo in DmoEnumerator.GetAudioEffectNames())
-        {
-            Debug.WriteLine(string.Format("{0} {1}", dmo.Name, dmo.Clsid));
-            var mediaObject = Activator.CreateInstance(Type.GetTypeFromCLSID(dmo.Clsid));
-        }
-    }
-
     [Test]
     [Category("IntegrationTest")]
     public void CanEnumerateAudioEncoders()

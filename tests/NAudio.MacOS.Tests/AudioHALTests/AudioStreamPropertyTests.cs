@@ -42,12 +42,6 @@ public class AudioStreamPropertyTests
     }
 
     [Test]
-    public void CanQueryVirtualFormat()
-    {
-        Assert.DoesNotThrow(() => _ = testStream.VirtualFormat);
-    }
-
-    [Test]
     public void CanSetVirtualFormat()
     {
         Assert.DoesNotThrow(() =>

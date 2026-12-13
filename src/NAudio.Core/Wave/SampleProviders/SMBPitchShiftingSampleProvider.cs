@@ -28,7 +28,7 @@ public class SmbPitchShiftingSampleProvider : ISampleProvider
     private readonly int fftSize;
     private readonly long osamp;
     private readonly SmbPitchShifter shifterLeft = new();
-    private readonly SmbPitchShifter shifterRight = new();
+    private readonly SmbPitchShifter? shifterRight; // ステレオのときだけ使う
 
     // Reused across Read calls on the stereo path to avoid per-Read allocations.
     private float[]? leftChannelBuffer;
@@ -60,6 +60,10 @@ public class SmbPitchShiftingSampleProvider : ISampleProvider
     {
         sourceStream = sourceProvider;
         waveFormat = sourceProvider.WaveFormat;
+        if (waveFormat.Channels == 2)
+        {
+            shifterRight = new SmbPitchShifter();
+        }
         this.fftSize = fftSize;
         this.osamp = osamp;
         PitchFactor = initialPitch;
@@ -102,7 +106,7 @@ public class SmbPitchShiftingSampleProvider : ISampleProvider
                 right[index] = buffer[sample + 1];
             }
             shifterLeft.PitchShift(pitch, perChannel, fftSize, osamp, waveFormat.SampleRate, left);
-            shifterRight.PitchShift(pitch, perChannel, fftSize, osamp, waveFormat.SampleRate, right);
+            shifterRight!.PitchShift(pitch, perChannel, fftSize, osamp, waveFormat.SampleRate, right);
             // Reinterleave with limiter
             for (int sample = 0, index = 0; sample < sampRead; sample += 2, index++)
             {

@@ -13,15 +13,6 @@ public class DmoMp3FrameDecompressorTests
 {
     [Test]
     [Category("IntegrationTest")]
-    public void CanCreateDmoMp3FrameDecompressor()
-    {
-        var mp3Format = new Mp3WaveFormat(44100, 2, 215, 32000);
-        var frameDecompressor = new DmoMp3FrameDecompressor(mp3Format);
-        Assert.That(frameDecompressor, Is.Not.Null);
-    }
-
-    [Test]
-    [Category("IntegrationTest")]
     public void CanDecompressAnMp3()
     {
         var testFile = TestFileBuilder.CreateMp3File(20);

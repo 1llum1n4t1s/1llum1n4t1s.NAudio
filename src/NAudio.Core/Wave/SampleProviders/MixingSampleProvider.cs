@@ -20,6 +20,7 @@ public class MixingSampleProvider : ISampleProvider
     private readonly Lock inputsLock = new();
     private readonly Lock readLock = new();
     private float[]? sourceBuffer;
+    private ISampleProvider[]? sourceSnapshot; // Read ごとの入力一覧のコピー先。readLock の中だけで使う
     private volatile bool addingCompleted;
     private const int MaxInputs = 1024; // protect ourselves against doing something silly
 
@@ -185,56 +186,32 @@ public class MixingSampleProvider : ISampleProvider
         lock (readLock)
         {
             sourceBuffer = BufferHelpers.Ensure(sourceBuffer, buffer.Length);
-            ISampleProvider[] sourceSnapshot;
+            int snapshotCount;
+            // 一覧のコピー先は Read ごとに確保せず使い回す。入力が同じスレッドからこのミキサーの Read を
+            // 呼び返しても配列を共有しないよう、使っている間は借りて（フィールドを null にして）おく。
+            var snapshot = sourceSnapshot;
+            sourceSnapshot = null;
             lock (inputsLock)
             {
                 // 入力一覧と完了状態を同じロック内で取得し、読み取り中の追加・削除と整合させる。
                 completed = addingCompleted;
-                sourceSnapshot = sources.ToArray();
+                snapshotCount = sources.Count;
+                if (snapshot == null || snapshot.Length < snapshotCount)
+                {
+                    snapshot = new ISampleProvider[snapshotCount];
+                }
+                sources.CopyTo(snapshot);
             }
 
-            int index = sourceSnapshot.Length - 1;
-            while (index >= 0)
+            try
             {
-                var source = sourceSnapshot[index];
-                int samplesRead = source.Read(sourceBuffer.AsSpan(0, buffer.Length));
-                if (samplesRead > 0)
-                {
-                    var src = sourceBuffer.AsSpan(0, samplesRead);
-                    var dest = buffer.Slice(0, samplesRead);
-                    if (samplesRead <= outputSamples)
-                    {
-                        // Fully overlaps prior output — mix-add.
-                        TensorPrimitives.Add(dest, src, dest);
-                    }
-                    else if (outputSamples == 0)
-                    {
-                        // First source (or only prior sources were empty) — straight copy.
-                        src.CopyTo(dest);
-                    }
-                    else
-                    {
-                        // This source reached further than any previous — mix-add the overlap,
-                        // then copy the tail that no prior source reached.
-                        var overlapSrc = src.Slice(0, outputSamples);
-                        var overlapDest = dest.Slice(0, outputSamples);
-                        TensorPrimitives.Add(overlapDest, overlapSrc, overlapDest);
-                        src.Slice(outputSamples).CopyTo(dest.Slice(outputSamples));
-                    }
-                }
-                outputSamples = Math.Max(samplesRead, outputSamples);
-                if (samplesRead < buffer.Length)
-                {
-                    lock (inputsLock)
-                    {
-                        if (sources.Remove(source))
-                        {
-                            endedSources ??= new List<ISampleProvider>();
-                            endedSources.Add(source);
-                        }
-                    }
-                }
-                index--;
+                outputSamples = MixSources(buffer, sourceBuffer, snapshot, snapshotCount, ref endedSources);
+            }
+            finally
+            {
+                // 外した入力や例外後の入力を、Read の外で保持し続けないよう参照を消して返す。
+                Array.Clear(snapshot, 0, snapshotCount);
+                sourceSnapshot = snapshot;
             }
 
             // After completion, an input still running returned a full read, so outputSamples can
@@ -253,6 +230,56 @@ public class MixingSampleProvider : ISampleProvider
             {
                 MixerInputEnded?.Invoke(this, new SampleProviderEventArgs(source));
             }
+        }
+        return outputSamples;
+    }
+
+    // readLock を保持した状態で呼ぶ。入力を末尾から読んで buffer へ加算し、終端に達した入力を取り除く。
+    private int MixSources(Span<float> buffer, float[] sourceBuffer, ISampleProvider[] sourceSnapshot, int snapshotCount, ref List<ISampleProvider>? endedSources)
+    {
+        int outputSamples = 0;
+        int index = snapshotCount - 1;
+        while (index >= 0)
+        {
+            var source = sourceSnapshot[index];
+            int samplesRead = source.Read(sourceBuffer.AsSpan(0, buffer.Length));
+            if (samplesRead > 0)
+            {
+                var src = sourceBuffer.AsSpan(0, samplesRead);
+                var dest = buffer.Slice(0, samplesRead);
+                if (samplesRead <= outputSamples)
+                {
+                    // Fully overlaps prior output — mix-add.
+                    TensorPrimitives.Add(dest, src, dest);
+                }
+                else if (outputSamples == 0)
+                {
+                    // First source (or only prior sources were empty) — straight copy.
+                    src.CopyTo(dest);
+                }
+                else
+                {
+                    // This source reached further than any previous — mix-add the overlap,
+                    // then copy the tail that no prior source reached.
+                    var overlapSrc = src.Slice(0, outputSamples);
+                    var overlapDest = dest.Slice(0, outputSamples);
+                    TensorPrimitives.Add(overlapDest, overlapSrc, overlapDest);
+                    src.Slice(outputSamples).CopyTo(dest.Slice(outputSamples));
+                }
+            }
+            outputSamples = Math.Max(samplesRead, outputSamples);
+            if (samplesRead < buffer.Length)
+            {
+                lock (inputsLock)
+                {
+                    if (sources.Remove(source))
+                    {
+                        endedSources ??= new List<ISampleProvider>();
+                        endedSources.Add(source);
+                    }
+                }
+            }
+            index--;
         }
         return outputSamples;
     }

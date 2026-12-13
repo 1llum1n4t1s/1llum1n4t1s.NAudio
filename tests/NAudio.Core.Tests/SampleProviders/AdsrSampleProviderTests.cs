@@ -157,10 +157,4 @@ public class AdsrSampleProviderTests
 
         Assert.That(adsr.Read(new float[1]), Is.EqualTo(1));
     }
-
-    [Test]
-    public void SupportsStereoWithoutThrowing()
-    {
-        Assert.DoesNotThrow(() => new AdsrSampleProvider(new ConstantSampleProvider(SampleRate, 2)));
-    }
 }

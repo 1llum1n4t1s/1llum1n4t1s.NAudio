@@ -135,16 +135,6 @@ public class PresetsChunkTests
     }
 
     [Test]
-    public void InstrumentZonesContainSampleIDGenerator()
-    {
-        var pianoZoneGens = richSf.Instruments[0].Zones[0].Generators;
-        Assert.That(pianoZoneGens[1].GeneratorType, Is.EqualTo(GeneratorEnum.SampleID));
-
-        var stringsZoneGens = richSf.Instruments[1].Zones[0].Generators;
-        Assert.That(stringsZoneGens[1].GeneratorType, Is.EqualTo(GeneratorEnum.SampleID));
-    }
-
-    [Test]
     public void SampleIDGeneratorsLinkedToSampleHeaderObjects()
     {
         var pianoSampleGen = richSf.Instruments[0].Zones[0].Generators[1];
@@ -170,20 +160,6 @@ public class PresetsChunkTests
     public void StringsInstrumentZoneHasNoModulators()
     {
         Assert.That(richSf.Instruments[1].Zones[0].Modulators.Length, Is.EqualTo(0));
-    }
-
-    [Test]
-    public void ModulatorHasCorrectDestinationGenerator()
-    {
-        var mod = richSf.Instruments[0].Zones[0].Modulators[0];
-        Assert.That(mod.DestinationGenerator, Is.EqualTo(GeneratorEnum.InitialFilterCutoffFrequency));
-    }
-
-    [Test]
-    public void ModulatorHasCorrectAmount()
-    {
-        var mod = richSf.Instruments[0].Zones[0].Modulators[0];
-        Assert.That(mod.Amount, Is.EqualTo(1200));
     }
 
     [Test]

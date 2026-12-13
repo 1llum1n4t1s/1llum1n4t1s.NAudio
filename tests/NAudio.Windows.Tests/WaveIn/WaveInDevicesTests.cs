@@ -25,31 +25,4 @@ public class WaveInDevicesTests
             Assert.That(String.IsNullOrEmpty(capabilities.ProductName), Is.False, "Needs a name");
         }
     }
-
-    [Test]
-    public void CanGetWaveInCaps2NamesFromRegistry()
-    {
-        for (int n = 0; n < WaveIn.DeviceCount; n++)
-        {
-            WaveInCapabilities capabilities = WaveIn.GetCapabilities(n);
-            Console.WriteLine("PName:        {0}", capabilities.ProductName);
-            Console.WriteLine("Name:         {0} {1}", capabilities.NameGuid, WaveCapabilitiesHelpers.GetNameFromGuid(capabilities.NameGuid));
-            Console.WriteLine("Product:      {0} {1}", capabilities.ProductGuid, WaveCapabilitiesHelpers.GetNameFromGuid(capabilities.ProductGuid));
-            Console.WriteLine("Manufacturer: {0} {1}", capabilities.ManufacturerGuid, WaveCapabilitiesHelpers.GetNameFromGuid(capabilities.ManufacturerGuid));
-        }
-    }
-
-
-    [Test]
-    public void CanGetWaveOutCaps2NamesFromRegistry()
-    {
-        for (int n = 0; n < WaveOut.DeviceCount; n++)
-        {
-            var capabilities = WaveOut.GetCapabilities(n);
-            Console.WriteLine("PName:        {0}", capabilities.ProductName);
-            Console.WriteLine("Name:         {0} {1}", capabilities.NameGuid, WaveCapabilitiesHelpers.GetNameFromGuid(capabilities.NameGuid));
-            Console.WriteLine("Product:      {0} {1}", capabilities.ProductGuid, WaveCapabilitiesHelpers.GetNameFromGuid(capabilities.ProductGuid));
-            Console.WriteLine("Manufacturer: {0} {1}", capabilities.ManufacturerGuid, WaveCapabilitiesHelpers.GetNameFromGuid(capabilities.ManufacturerGuid));
-        }
-    }
 }

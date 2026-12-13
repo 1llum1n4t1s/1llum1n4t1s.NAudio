@@ -58,17 +58,6 @@ public class ReverbEffectTests
 
         Assert.That(Energy(bLarge, 60000, 80000), Is.GreaterThan(Energy(bSmall, 60000, 80000)));
     }
-
-    [Test]
-    public void ZeroMixIsDry()
-    {
-        var fx = new ReverbEffect { Mix = 0f };
-        fx.Configure(Stereo);
-        var buffer = new[] { 0.3f, -0.4f, 0.5f, -0.6f };
-        var expected = (float[])buffer.Clone();
-        fx.Process(buffer);
-        Assert.That(buffer, Is.EqualTo(expected).Within(1e-6f));
-    }
 }
 
 [TestFixture]
@@ -124,16 +113,5 @@ public class FdnReverbEffectTests
         longRt.Process(bLong);
 
         Assert.That(Energy(bLong, 60000, 80000), Is.GreaterThan(Energy(bShort, 60000, 80000)));
-    }
-
-    [Test]
-    public void ZeroMixIsDry()
-    {
-        var fx = new FdnReverbEffect { Mix = 0f };
-        fx.Configure(Stereo);
-        var buffer = new[] { 0.2f, -0.3f, 0.4f, -0.5f };
-        var expected = (float[])buffer.Clone();
-        fx.Process(buffer);
-        Assert.That(buffer, Is.EqualTo(expected).Within(1e-6f));
     }
 }

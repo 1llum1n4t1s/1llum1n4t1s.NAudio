@@ -24,18 +24,6 @@ public class CanEnumerateDevices
     }
 
     [Test]
-    public void QueryDefaultInDevice()
-    {
-        PrintDevice(AudioSystemObject.Instance.DefaultInputDevice);
-    }
-
-    [Test]
-    public void QueryDefaultOutDevice()
-    {
-        PrintDevice(AudioSystemObject.Instance.DefaultOutputDevice);
-    }
-
-    [Test]
     public void QueryDefaultSystemOutDevice()
     {
         PrintDevice(AudioSystemObject.Instance.DefaultSystemOutputDevice);

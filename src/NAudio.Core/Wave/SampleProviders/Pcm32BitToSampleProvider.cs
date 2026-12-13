@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Numerics.Tensors;
+using System.Runtime.InteropServices;
 
 namespace NAudio.Wave.SampleProviders;
 
@@ -28,6 +30,18 @@ public class Pcm32BitToSampleProvider : SampleProviderConverterBase
         int sourceBytesRequired = buffer.Length * 4;
         EnsureSourceBuffer(sourceBytesRequired);
         int bytesRead = source.Read(sourceBuffer.AsSpan(0, sourceBytesRequired));
+        if (BitConverter.IsLittleEndian)
+        {
+            // 完全な 32bit サンプルだけを、ベクトル化された int→float 変換と 2^-31 の乗算で変換する
+            // （2 のべき乗の乗算は除算と同じ結果になる）
+            int sampleCount = bytesRead / 4;
+            var destination = buffer.Slice(0, sampleCount);
+            TensorPrimitives.ConvertTruncating(
+                MemoryMarshal.Cast<byte, int>(sourceBuffer.AsSpan(0, sampleCount * 4)), destination);
+            TensorPrimitives.Multiply(destination, 1f / 2147483648f, destination);
+            return sampleCount;
+        }
+
         int outIndex = 0;
         for (int n = 0; n < bytesRead; n += 4)
         {

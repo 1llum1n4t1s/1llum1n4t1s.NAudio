@@ -7,26 +7,6 @@ namespace NAudio.Core.Tests.SoundFont;
 [Category("UnitTest")]
 public class SFVersionTests
 {
-    [Test]
-    public void ParsesVersion2Point01()
-    {
-        var sf2 = SoundFontTestHelper.BuildMinimalSoundFont(vMajor: 2, vMinor: 1);
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.FileInfo.SoundFontVersion.Major, Is.EqualTo(2));
-        Assert.That(sf.FileInfo.SoundFontVersion.Minor, Is.EqualTo(1));
-    }
-
-    [Test]
-    public void ParsesVersion3Point0()
-    {
-        var sf2 = SoundFontTestHelper.BuildMinimalSoundFont(vMajor: 3, vMinor: 0);
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.FileInfo.SoundFontVersion.Major, Is.EqualTo(3));
-        Assert.That(sf.FileInfo.SoundFontVersion.Minor, Is.EqualTo(0));
-    }
-
     #region Spec violation test (LOW severity)
 
     [Test]

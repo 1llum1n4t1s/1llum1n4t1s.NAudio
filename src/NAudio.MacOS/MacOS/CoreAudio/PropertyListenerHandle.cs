@@ -107,15 +107,25 @@ public sealed unsafe class PropertyListenerHandle : IDisposable
                 $"Attempted to add a handler for which the ID {currentId} is already occupied!"
             );
         }
-        AudioObject.ThrowOnStatusError(
-            address,
-            NativeMethods.AudioObjectAddPropertyListener(
-                audioObject.objectId,
+        try
+        {
+            AudioObject.ThrowOnStatusError(
                 address,
-                listener,
-                handlerId = currentId
-            )
-        );
+                NativeMethods.AudioObjectAddPropertyListener(
+                    audioObject.objectId,
+                    address,
+                    listener,
+                    handlerId = currentId
+                )
+            );
+        }
+        catch
+        {
+            // 登録に失敗すると Dispose できるインスタンスが残らず、static の辞書に handler が残り続けるので外す。
+            _ = handlerMappings.TryRemove(currentId, out _);
+            handlerId = 0;
+            throw;
+        }
     }
 
     private void RemoveNotificationHandler()

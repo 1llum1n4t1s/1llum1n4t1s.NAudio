@@ -10,13 +10,13 @@ NAudio is an open source .NET audio library written by [Mark Heath](https://mark
 
 - **[Tutorials](../Docs/PlayAudioFileConsoleApp.md)** — task-focused how-to guides covering playback, recording, codecs, MIDI, visualisation and more.
 - **[API Reference](api/index.md)** — the full class library reference, generated from the source XML documentation.
-- **[NAudio on NuGet](https://www.nuget.org/packages/NAudio/)** — install the package into your project.
-- **[Source on GitHub](https://github.com/naudio/NAudio)** — browse the code, demos and issues.
+- **[1llum1n4t1s.NAudio on NuGet](https://www.nuget.org/packages/1llum1n4t1s.NAudio/)** — install the package into your project.
+- **[Source on GitHub](https://github.com/1llum1n4t1s/1llum1n4t1s.NAudio)** — browse the code, demos and issues.
 
 ## Installation
 
 ```
-dotnet add package NAudio
+dotnet add package 1llum1n4t1s.NAudio
 ```
 
 ## A quick example

@@ -202,14 +202,4 @@ public class GeneratorTests
     }
 
     #endregion
-
-    #region TransformEnum value tests
-
-    [Test]
-    public void TransformEnumLinearIsZero()
-    {
-        Assert.That((int)TransformEnum.Linear, Is.EqualTo(0));
-    }
-
-    #endregion
 }

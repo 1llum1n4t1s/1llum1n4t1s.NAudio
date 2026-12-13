@@ -8,16 +8,6 @@ namespace NAudio.Core.Tests.SoundFont;
 public class SampleDataChunkTests
 {
     [Test]
-    public void SampleDataIsNotNull()
-    {
-        var sf2 = SoundFontTestHelper.BuildMinimalSoundFont();
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.SampleData, Is.Not.Null);
-        Assert.That(sf.SampleData.Length, Is.GreaterThan(0));
-    }
-
-    [Test]
     public void SixteenBitSoundFontHasNo24BitData()
     {
         var sf2 = SoundFontTestHelper.BuildMinimalSoundFont();

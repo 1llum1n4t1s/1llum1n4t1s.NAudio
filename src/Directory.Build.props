@@ -5,5 +5,13 @@
     <!-- Keep upstream assembly names and namespaces for source/binary compatibility,
          while publishing the fork under package IDs that cannot collide with NAudio. -->
     <PackageId>1llum1n4t1s.$(MSBuildProjectName)</PackageId>
+
+    <!-- 公開済みの版との API 互換性を pack 時に検証する（Microsoft.DotNet.ApiCompat）。
+         既存の公開 API を消す・変える変更は pack が失敗する（版番号は見ない）。意図した破壊的変更は、
+         CompatibilitySuppressions.xml に理由付きで記録する。
+         基準版は restore 時に nuget.org から取得する。公開済みの最新の安定版を指定し、
+         release のたびに進める（ReleaseInstructions.md の「次 version」）。 -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>4.0.11</PackageValidationBaselineVersion>
   </PropertyGroup>
 </Project>

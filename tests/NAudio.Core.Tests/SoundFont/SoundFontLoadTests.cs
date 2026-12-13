@@ -9,20 +9,6 @@ namespace NAudio.Core.Tests.SoundFont;
 public class SoundFontLoadTests
 {
     [Test]
-    public void LoadsMinimalValidSoundFont()
-    {
-        var sf2 = SoundFontTestHelper.BuildMinimalSoundFont();
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf, Is.Not.Null);
-        Assert.That(sf.Presets, Is.Not.Null);
-        Assert.That(sf.Instruments, Is.Not.Null);
-        Assert.That(sf.SampleHeaders, Is.Not.Null);
-        Assert.That(sf.SampleData, Is.Not.Null);
-        Assert.That(sf.FileInfo, Is.Not.Null);
-    }
-
-    [Test]
     public void StreamConstructorPreservesLegacyOwnershipBehavior()
     {
         var stream = new MemoryStream(SoundFontTestHelper.BuildMinimalSoundFont());
@@ -41,17 +27,6 @@ public class SoundFontLoadTests
 
         Assert.That(stream.CanRead, Is.True);
         Assert.DoesNotThrow(() => stream.Position = 0);
-    }
-
-    [Test]
-    public void LoadsRichSoundFontWithMultiplePresetsAndInstruments()
-    {
-        var sf2 = SoundFontTestHelper.BuildRichSoundFont();
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.Presets.Length, Is.EqualTo(2));
-        Assert.That(sf.Instruments.Length, Is.EqualTo(2));
-        Assert.That(sf.SampleHeaders.Length, Is.EqualTo(2));
     }
 
     [Test]

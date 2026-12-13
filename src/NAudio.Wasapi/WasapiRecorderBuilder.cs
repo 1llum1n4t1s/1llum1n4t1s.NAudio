@@ -126,6 +126,10 @@ public class WasapiRecorderBuilder
     /// Elevate the capture thread priority via MMCSS.
     /// Common task names: "Pro Audio", "Audio", "Capture".
     /// </summary>
+    /// <remarks>
+    /// Applies to the dedicated capture thread used by <c>StartRecording</c> and the <c>DataAvailable</c> event.
+    /// <c>CaptureAsync</c> does not run on a fixed thread, so it is not elevated.
+    /// </remarks>
     public WasapiRecorderBuilder WithMmcssThreadPriority(string taskName = "Pro Audio")
     {
         mmcssTaskName = taskName;

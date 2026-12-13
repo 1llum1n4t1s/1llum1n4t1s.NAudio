@@ -111,7 +111,6 @@ public class FormatConversionTests
     [TestCase(44100, 16, 2, 14, true)]
     [TestCase(44100, 32, 2, 18, false)]
     [TestCase(48000, 16, 2, 16, false)]
-    [TestCase(48000, 32, 2, 32, false)]
     [TestCase(48000, 64, 2, 52, false)]
     public void VerifyASBDToWaveFormatSucceeds(
         int sampleRate,

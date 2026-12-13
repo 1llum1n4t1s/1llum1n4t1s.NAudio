@@ -24,26 +24,13 @@ public class ResamplerDmoStreamTests
 
     [Test]
     [Category("IntegrationTest")]
-    public void CanReadABlockFromResamplerStream()
+    public void UnsupportedOutputFormatThrowsArgumentExceptionFromConstructor()
     {
-        //using (WaveFileReader reader = new WaveFileReader("C:\\Users\\Mark\\Recording\\REAPER\\ideas-2008-05-17.wav"))
-        WaveFormat inputFormat = new WaveFormat(44100, 16, 1);
-        using WaveStream reader = new NullWaveStream(inputFormat, inputFormat.AverageBytesPerSecond * 20);
-        using ResamplerDmoStream resampler = new ResamplerDmoStream(reader, WaveFormat.CreateIeeeFloatWaveFormat(48000, 2));
-        // try to read 10 ms;
-        int bytesToRead = resampler.WaveFormat.AverageBytesPerSecond / 100;
-        byte[] buffer = new byte[bytesToRead];
-        int count = resampler.Read(buffer, 0, bytesToRead);
-        Assert.That(count, Is.GreaterThan(0), "Bytes Read");
-    }
-
-    [Test]
-    [Category("IntegrationTest")]
-    public void CanResampleAWholeStreamToIEEE()
-    {
-        WaveFormat inputFormat = new WaveFormat(44100, 16, 2);
-        WaveFormat outputFormat = WaveFormat.CreateIeeeFloatWaveFormat(48000, 2);
-        ResampleAWholeStream(inputFormat, outputFormat);
+        // コンストラクターが途中で失敗しても例外の種類は変わらず、作成済みの DMO は内部で解放される。
+        using WaveStream reader = new NullWaveStream(new WaveFormat(44100, 16, 1), 1000);
+        var unsupported = new Gsm610WaveFormat();
+        var ex = Assert.Throws<System.ArgumentException>(() => new ResamplerDmoStream(reader, unsupported));
+        Assert.That(ex, Is.Not.Null);
     }
 
     [Test]

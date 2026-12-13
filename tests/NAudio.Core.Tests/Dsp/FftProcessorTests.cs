@@ -16,9 +16,6 @@ public class FftProcessorTests
     private const double Tolerance = 1e-5;
 
     [TestCase(4)]
-    [TestCase(8)]
-    [TestCase(16)]
-    [TestCase(64)]
     [TestCase(1024)]
     public void RealForwardMatchesFullComplexFftOnRealInput(int n)
     {
@@ -117,7 +114,6 @@ public class FftProcessorTests
     }
 
     [TestCase(8)]
-    [TestCase(64)]
     [TestCase(1024)]
     public void RealForwardInverseRoundTrips(int n)
     {

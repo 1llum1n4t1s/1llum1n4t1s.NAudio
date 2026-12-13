@@ -88,7 +88,7 @@ public static class WaveSampleLoader
         var buffer = new float[8192];
         int read;
         while ((read = source.Read(buffer.AsSpan(0, buffer.Length))) > 0)
-            for (int i = 0; i < read; i++) interleaved.Add(buffer[i]);
+            interleaved.AddRange(buffer.AsSpan(0, read));
 
         int frames = channels > 0 ? interleaved.Count / channels : 0;
         left = null;

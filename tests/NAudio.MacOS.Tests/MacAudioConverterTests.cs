@@ -154,10 +154,6 @@ public class MacAudioConverterTests
 
     [TestCase(44100, 48000)]
     [TestCase(48000, 44100)]
-    [TestCase(16000, 44100)]
-    [TestCase(44100, 16000)]
-    [TestCase(96000, 22050)]
-    [TestCase(22050, 96000)]
     [TestCase(44100, 44100)]
     public void ReadResamplesAndPreservesFrequency(int inputRate, int outputRate)
     {

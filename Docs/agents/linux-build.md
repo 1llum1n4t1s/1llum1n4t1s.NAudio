@@ -14,5 +14,5 @@ dotnet build tests/NAudio.Core.Tests/NAudio.Core.Tests.csproj
 dotnet test --project tests/NAudio.Core.Tests/NAudio.Core.Tests.csproj --filter "TestCategory!=IntegrationTest"
 ```
 
-- `NAudio.Windows.Tests` は Windows TFM のため、Linux でのビルドには `-p:EnableWindowsTargeting=true` が必要で、実行は Windows だけです。meta-package の `AudioFileReader` を使う test はここに置きます。
+- `NAudio.Windows.Tests` は Windows TFM のため、実行は Windows だけです（Linux でのビルドに必要な `EnableWindowsTargeting` は、ルートの `Directory.Build.props` で設定済みです）。meta-package の `AudioFileReader` を使う test はここに置きます。
 - .NET 10 SDK 以降の `dotnet test` は位置引数ではなく `--project` を使います。

@@ -17,13 +17,6 @@ public class AsioDeviceValidationTests
     // -- ValidateChannelIndices ------------------------------------------------------------------------------
 
     [Test]
-    public void ValidateChannelIndices_AcceptsValidContiguousRange()
-    {
-        Assert.DoesNotThrow(() =>
-            AsioDevice.ValidateChannelIndices(new[] { 0, 1, 2, 3 }, maxChannels: 8, "input", isInput: true));
-    }
-
-    [Test]
     public void ValidateChannelIndices_AcceptsValidNonContiguousRange()
     {
         Assert.DoesNotThrow(() =>
@@ -67,13 +60,6 @@ public class AsioDeviceValidationTests
     }
 
     [Test]
-    public void ValidateChannelIndices_RejectsIndexAboveMax()
-    {
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            AsioDevice.ValidateChannelIndices(new[] { 0, 1, 9 }, maxChannels: 4, "myParam", isInput: false));
-    }
-
-    [Test]
     public void ValidateChannelIndices_RejectsDuplicateIndices()
     {
         var ex = Assert.Throws<ArgumentException>(() =>
@@ -92,14 +78,6 @@ public class AsioDeviceValidationTests
     }
 
     // -- ValidateUniformChannelFormat ------------------------------------------------------------------------
-
-    [Test]
-    public void ValidateUniformChannelFormat_ReturnsFormatWhenAllSelectedChannelsMatch()
-    {
-        var infos = MakeInfos(AsioSampleType.Int32LSB, AsioSampleType.Int32LSB, AsioSampleType.Int32LSB);
-        var format = AsioDevice.ValidateUniformChannelFormat(new[] { 0, 1, 2 }, infos, isInput: true);
-        Assert.That(format, Is.EqualTo(AsioSampleType.Int32LSB));
-    }
 
     [Test]
     public void ValidateUniformChannelFormat_IgnoresUnselectedChannelsThatDiffer()

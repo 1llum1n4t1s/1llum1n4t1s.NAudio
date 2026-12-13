@@ -71,6 +71,10 @@ symbol package (`.snupkg`) は NuGet の symbol server へ公開し、GitHub Rel
 release 後は `VersionPrefix` を次の development version へ進め、`CHANGELOG.md` の
 `## [Unreleased]` へ以後の変更を記録します。
 
+あわせて、API 互換性検証の基準版を、公開したばかりの版へ進めます。基準版が古いままだと、その後に追加した API の削除を pack で検出できません。
+`src/Directory.Build.props` の `PackageValidationBaselineVersion` を公開した版へ、`NAudio.MacOS` は
+`src/NAudio.MacOS/NAudio.MacOS.csproj` の同名 property を公開した pre-release の版へ更新します。基準版は nuget.org に公開済みの版でなければ restore できません。
+
 ## Package 一覧
 
 release workflow が公開する project は次の15個です。

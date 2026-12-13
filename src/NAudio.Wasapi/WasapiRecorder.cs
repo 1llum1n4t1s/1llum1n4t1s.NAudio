@@ -286,16 +286,12 @@ public class WasapiRecorder : IDisposable, IAsyncDisposable, IWaveLatency
     {
         TaskCompletionSource<object?>? completion = TransitionToAsyncStarting();
 
-        IntPtr mmcssHandle = IntPtr.Zero;
+        // MMCSS はスレッド単位の登録で、非同期イテレーターは await のたびに別のスレッドで再開されうる。
+        // ここで登録すると最初のスレッドだけに残り、別のスレッドからの解除も成立しないため、
+        // 非同期の取得経路では MMCSS を使わない（DataAvailable の専用スレッドの経路だけが対象）。
         try
         {
             InitializeAudioClient();
-
-            if (mmcssTaskName != null)
-            {
-                uint taskIndex = 0;
-                mmcssHandle = NativeMethods.AvSetMmThreadCharacteristics(mmcssTaskName, ref taskIndex);
-            }
 
             bytesPerFrame = waveFormat.BlockAlign;
             var capture = Client.AudioCaptureClient;
@@ -307,11 +303,11 @@ public class WasapiRecorder : IDisposable, IAsyncDisposable, IWaveLatency
                 // Wait for data
                 if (isUsingEventSync && frameEvent != null)
                 {
-                    await Task.Run(() => frameEvent.WaitOne(3 * bufferMilliseconds), cancellationToken);
+                    await Task.Run(() => frameEvent.WaitOne(3 * bufferMilliseconds), cancellationToken).ConfigureAwait(false);
                 }
                 else
                 {
-                    await Task.Delay(bufferMilliseconds / 2, cancellationToken);
+                    await Task.Delay(bufferMilliseconds / 2, cancellationToken).ConfigureAwait(false);
                 }
 
                 if (captureState != CaptureState.Capturing)
@@ -369,8 +365,6 @@ public class WasapiRecorder : IDisposable, IAsyncDisposable, IWaveLatency
             // throw and mask the real exception flowing out of the iterator to the caller.
             SafeStopAndReset();
             TransitionToStopped();
-            if (mmcssHandle != IntPtr.Zero)
-                NativeMethods.AvRevertMmThreadCharacteristics(mmcssHandle);
             CompleteAsyncCapture(completion);
         }
     }

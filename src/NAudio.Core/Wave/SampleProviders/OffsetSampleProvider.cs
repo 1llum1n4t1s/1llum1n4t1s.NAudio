@@ -205,7 +205,8 @@ public class OffsetSampleProvider : ISampleProvider
         {
             if (SkipOverSamples > 0)
             {
-                var skipBuffer = new float[WaveFormat.SampleRate * WaveFormat.Channels];
+                // 読み飛ばす量が1秒分より少ない場合は、LOH に載る大きな配列を確保しない
+                var skipBuffer = new float[Math.Min(SkipOverSamples, WaveFormat.SampleRate * WaveFormat.Channels)];
                 // skip everything
                 int samplesSkipped = 0;
                 while (samplesSkipped < SkipOverSamples)

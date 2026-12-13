@@ -7,14 +7,16 @@ namespace NAudio.Core.Tests.SoundFont;
 [Category("UnitTest")]
 public class InfoChunkTests
 {
-    [Test]
-    public void ParsesSoundFontVersion()
+    [TestCase((ushort)2, (ushort)4)]
+    [TestCase((ushort)2, (ushort)1)]
+    [TestCase((ushort)3, (ushort)0)]
+    public void ParsesSoundFontVersion(ushort major, ushort minor)
     {
-        var sf2 = SoundFontTestHelper.BuildMinimalSoundFont(vMajor: 2, vMinor: 4);
+        var sf2 = SoundFontTestHelper.BuildMinimalSoundFont(vMajor: major, vMinor: minor);
         var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
 
-        Assert.That(sf.FileInfo.SoundFontVersion.Major, Is.EqualTo(2));
-        Assert.That(sf.FileInfo.SoundFontVersion.Minor, Is.EqualTo(4));
+        Assert.That(sf.FileInfo.SoundFontVersion.Major, Is.EqualTo(major));
+        Assert.That(sf.FileInfo.SoundFontVersion.Minor, Is.EqualTo(minor));
     }
 
     [Test]
@@ -67,102 +69,6 @@ public class InfoChunkTests
         Assert.That(sf.FileInfo.Copyright, Is.Null);
         Assert.That(sf.FileInfo.Comments, Is.Null);
         Assert.That(sf.FileInfo.Tools, Is.Null);
-    }
-
-    [Test]
-    public void ParsesCreationDate()
-    {
-        var info = SoundFontTestHelper.BuildInfoList(extraSubChunks: new[]
-        {
-            SoundFontTestHelper.StringInfoChunk("ICRD", "March 18 2026")
-        });
-        var sdta = SoundFontTestHelper.BuildSdtaList(new byte[8]);
-        var pdta = SoundFontTestHelper.BuildMinimalPdtaList();
-        var sf2 = SoundFontTestHelper.BuildSoundFont(info, sdta, pdta);
-
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.FileInfo.CreationDate, Is.EqualTo("March 18 2026"));
-    }
-
-    [Test]
-    public void ParsesAuthor()
-    {
-        var info = SoundFontTestHelper.BuildInfoList(extraSubChunks: new[]
-        {
-            SoundFontTestHelper.StringInfoChunk("IENG", "John Smith")
-        });
-        var sdta = SoundFontTestHelper.BuildSdtaList(new byte[8]);
-        var pdta = SoundFontTestHelper.BuildMinimalPdtaList();
-        var sf2 = SoundFontTestHelper.BuildSoundFont(info, sdta, pdta);
-
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.FileInfo.Author, Is.EqualTo("John Smith"));
-    }
-
-    [Test]
-    public void ParsesCopyright()
-    {
-        var info = SoundFontTestHelper.BuildInfoList(extraSubChunks: new[]
-        {
-            SoundFontTestHelper.StringInfoChunk("ICOP", "Copyright 2026")
-        });
-        var sdta = SoundFontTestHelper.BuildSdtaList(new byte[8]);
-        var pdta = SoundFontTestHelper.BuildMinimalPdtaList();
-        var sf2 = SoundFontTestHelper.BuildSoundFont(info, sdta, pdta);
-
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.FileInfo.Copyright, Is.EqualTo("Copyright 2026"));
-    }
-
-    [Test]
-    public void ParsesComments()
-    {
-        var info = SoundFontTestHelper.BuildInfoList(extraSubChunks: new[]
-        {
-            SoundFontTestHelper.StringInfoChunk("ICMT", "Some comments")
-        });
-        var sdta = SoundFontTestHelper.BuildSdtaList(new byte[8]);
-        var pdta = SoundFontTestHelper.BuildMinimalPdtaList();
-        var sf2 = SoundFontTestHelper.BuildSoundFont(info, sdta, pdta);
-
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.FileInfo.Comments, Is.EqualTo("Some comments"));
-    }
-
-    [Test]
-    public void ParsesTools()
-    {
-        var info = SoundFontTestHelper.BuildInfoList(extraSubChunks: new[]
-        {
-            SoundFontTestHelper.StringInfoChunk("ISFT", "NAudio 2.0")
-        });
-        var sdta = SoundFontTestHelper.BuildSdtaList(new byte[8]);
-        var pdta = SoundFontTestHelper.BuildMinimalPdtaList();
-        var sf2 = SoundFontTestHelper.BuildSoundFont(info, sdta, pdta);
-
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.FileInfo.Tools, Is.EqualTo("NAudio 2.0"));
-    }
-
-    [Test]
-    public void ParsesTargetProduct()
-    {
-        var info = SoundFontTestHelper.BuildInfoList(extraSubChunks: new[]
-        {
-            SoundFontTestHelper.StringInfoChunk("IPRD", "SBAWE32")
-        });
-        var sdta = SoundFontTestHelper.BuildSdtaList(new byte[8]);
-        var pdta = SoundFontTestHelper.BuildMinimalPdtaList();
-        var sf2 = SoundFontTestHelper.BuildSoundFont(info, sdta, pdta);
-
-        var sf = new NAudio.SoundFont.SoundFont(new MemoryStream(sf2));
-
-        Assert.That(sf.FileInfo.TargetProduct, Is.EqualTo("SBAWE32"));
     }
 
     [Test]

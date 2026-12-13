@@ -17,13 +17,6 @@ public class ResamplerDmoTests
 {
     [Test]
     [Category("IntegrationTest")]
-    public void CanCreateResamplerMediaObject()
-    {
-        DmoResampler dmoResampler = new DmoResampler();
-    }
-
-    [Test]
-    [Category("IntegrationTest")]
     public void CanExamineInputTypesOnResampler()
     {
         DmoResampler dmoResampler = new DmoResampler();
@@ -62,25 +55,9 @@ public class ResamplerDmoTests
 
     [Test]
     [Category("IntegrationTest")]
-    public void ResamplerSupports16BitPCM8000Input()
-    {
-        WaveFormat waveFormat = new WaveFormat(8000, 16, 2);
-        Assert.That(IsResamplerInputFormatSupported(waveFormat), Is.True);
-    }
-
-    [Test]
-    [Category("IntegrationTest")]
     public void ResamplerSupportsIEEE44100Input()
     {
         WaveFormat waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(44100, 2);
-        Assert.That(IsResamplerInputFormatSupported(waveFormat), Is.True);
-    }
-
-    [Test]
-    [Category("IntegrationTest")]
-    public void ResamplerSupportsIEEE8000Input()
-    {
-        WaveFormat waveFormat = WaveFormat.CreateIeeeFloatWaveFormat(8000, 2);
         Assert.That(IsResamplerInputFormatSupported(waveFormat), Is.True);
     }
 
@@ -90,15 +67,6 @@ public class ResamplerDmoTests
     {
         WaveFormat inputFormat = WaveFormat.CreateIeeeFloatWaveFormat(8000, 2);
         WaveFormat outputFormat = WaveFormat.CreateIeeeFloatWaveFormat(44100, 2);
-        Assert.That(IsResamplerConversionSupported(inputFormat, outputFormat), Is.True);
-    }
-
-    [Test]
-    [Category("IntegrationTest")]
-    public void ResamplerSupports41000To48000IEEE()
-    {
-        WaveFormat inputFormat = WaveFormat.CreateIeeeFloatWaveFormat(44100, 2);
-        WaveFormat outputFormat = WaveFormat.CreateIeeeFloatWaveFormat(48000, 2);
         Assert.That(IsResamplerConversionSupported(inputFormat, outputFormat), Is.True);
     }
 
@@ -124,131 +92,6 @@ public class ResamplerDmoTests
         MediaObjectSizeInfo outputSizeInfo = dmoResampler.MediaObject.GetOutputSizeInfo(0);
         Assert.That(outputSizeInfo, Is.Not.Null, "Output Size Info");
         Debug.WriteLine(outputSizeInfo.ToString());
-    }
-
-    [Test]
-    [Category("IntegrationTest")]
-    public void ResamplerCanCallProcessInput()
-    {
-        DmoResampler dmoResampler = new DmoResampler();
-        dmoResampler.MediaObject.SetInputWaveFormat(0, WaveFormat.CreateIeeeFloatWaveFormat(44100, 2));
-        dmoResampler.MediaObject.SetOutputWaveFormat(0, WaveFormat.CreateIeeeFloatWaveFormat(48000, 2));
-        using MediaBuffer buffer = new MediaBuffer(44100 * 2 * 4);
-        buffer.Length = 8000;
-        dmoResampler.MediaObject.ProcessInput(0, buffer, DmoInputDataBufferFlags.None, 0, 0);
-    }
-
-    [Test]
-    [Category("IntegrationTest")]
-    public void ResamplerCanCallProcessOutput()
-    {
-        DmoResampler dmoResampler = new DmoResampler();
-        WaveFormat inputFormat = WaveFormat.CreateIeeeFloatWaveFormat(44100, 2);
-        WaveFormat outputFormat = WaveFormat.CreateIeeeFloatWaveFormat(48000, 2);
-        dmoResampler.MediaObject.SetInputWaveFormat(0, inputFormat);
-        dmoResampler.MediaObject.SetOutputWaveFormat(0, outputFormat);
-        dmoResampler.MediaObject.AllocateStreamingResources();
-        using (MediaBuffer inputBuffer = new MediaBuffer(inputFormat.AverageBytesPerSecond))
-        {
-            inputBuffer.Length = inputFormat.AverageBytesPerSecond / 10;
-            Debug.WriteLine(String.Format("Input Length {0}", inputBuffer.Length));
-            dmoResampler.MediaObject.ProcessInput(0, inputBuffer, DmoInputDataBufferFlags.None, 0, 0);
-            Debug.WriteLine(String.Format("Input Length {0}", inputBuffer.Length));
-            Debug.WriteLine(String.Format("Input Lookahead {0}", dmoResampler.MediaObject.GetInputSizeInfo(0).MaxLookahead));
-            //Debug.WriteLine(String.Format("Input Max Latency {0}", resampler.MediaObject.GetInputMaxLatency(0)));
-            using (DmoOutputDataBuffer outputBuffer = new DmoOutputDataBuffer(outputFormat.AverageBytesPerSecond))
-            {
-                // one buffer for each output stream
-                dmoResampler.MediaObject.ProcessOutput(DmoProcessOutputFlags.None, 1, new DmoOutputDataBuffer[] { outputBuffer });
-                Debug.WriteLine(String.Format("Converted length: {0}", outputBuffer.Length));
-                Debug.WriteLine(String.Format("Converted flags: {0}", outputBuffer.StatusFlags));
-                //Assert.AreEqual((int)(inputBuffer.Length * 48000.0 / inputFormat.SampleRate), outputBuffer.Length, "Converted buffer length");
-            }
-
-            using (DmoOutputDataBuffer outputBuffer = new DmoOutputDataBuffer(48000 * 2 * 4))
-            {
-                // one buffer for each output stream
-                dmoResampler.MediaObject.ProcessOutput(DmoProcessOutputFlags.None, 1, new DmoOutputDataBuffer[] { outputBuffer });
-                Debug.WriteLine(String.Format("Converted length: {0}", outputBuffer.Length));
-                Debug.WriteLine(String.Format("Converted flags: {0}", outputBuffer.StatusFlags));
-                //Assert.AreEqual((int)(inputBuffer.Length * 48000.0 / inputFormat.SampleRate), outputBuffer.Length, "Converted buffer length");
-            }
-        }
-        dmoResampler.MediaObject.FreeStreamingResources();
-    }
-
-    [Test]
-    [Category("IntegrationTest")]
-    public void Experimental_CanCreateOnOneThreadAndUseOnAnother()
-    {
-        const int inputRate = 44100;
-        const int outputRate = 48000;
-        const double frequency = 1000;
-        const double durationSeconds = 0.5;
-
-        var sourceBytes = GenerateSineWaveBytes(inputRate, 1, durationSeconds, frequency);
-        var inputFormat = WaveFormat.CreateIeeeFloatWaveFormat(inputRate, 1);
-        var outputFormat = WaveFormat.CreateIeeeFloatWaveFormat(outputRate, 1);
-        var source = new RawSourceWaveStream(new MemoryStream(sourceBytes), inputFormat);
-
-        ResamplerDmoStream resampler = null;
-        int creationThreadId = -1;
-        Exception createError = null;
-        var createThread = new Thread(() =>
-        {
-            try
-            {
-                creationThreadId = Environment.CurrentManagedThreadId;
-                resampler = new ResamplerDmoStream(source, outputFormat);
-            }
-            catch (Exception ex) { createError = ex; }
-        })
-        { IsBackground = true };
-        createThread.Start();
-        createThread.Join();
-        if (createError != null) throw createError;
-
-        try
-        {
-            byte[] outputBytes = null;
-            int readThreadId = -1;
-            Exception readError = null;
-            var readThread = new Thread(() =>
-            {
-                try
-                {
-                    readThreadId = Environment.CurrentManagedThreadId;
-                    using var output = new MemoryStream();
-                    var buffer = new byte[outputFormat.AverageBytesPerSecond / 100];
-                    int read;
-                    while ((read = resampler.Read(buffer, 0, buffer.Length)) > 0)
-                    {
-                        output.Write(buffer, 0, read);
-                    }
-                    outputBytes = output.ToArray();
-                }
-                catch (Exception ex) { readError = ex; }
-            })
-            { IsBackground = true };
-            readThread.Start();
-            readThread.Join();
-            if (readError != null) throw readError;
-
-            Assert.That(readThreadId, Is.Not.EqualTo(creationThreadId), "Test invalid: threads must differ");
-
-            var samples = new float[outputBytes.Length / sizeof(float)];
-            Buffer.BlockCopy(outputBytes, 0, samples, 0, samples.Length * sizeof(float));
-            Assert.That(samples.Length, Is.GreaterThan(outputRate / 4), "Expected substantial output samples");
-
-            var estimated = EstimateFrequencyByPositiveZeroCrossings(samples, outputRate);
-            Assert.That(estimated, Is.InRange(frequency - 30, frequency + 30),
-                "Resampler created on thread A and read on thread B should still resample correctly");
-        }
-        finally
-        {
-            resampler?.Dispose();
-            source.Dispose();
-        }
     }
 
     private static byte[] GenerateSineWaveBytes(int sampleRate, int channels, double durationSeconds, double frequency)

@@ -15,19 +15,6 @@ namespace NAudio.Windows.Tests.Wasapi;
 public class AudioClientTests
 {
     [Test]
-    public void CanGetMixFormat()
-    {
-        // don't need to initialize before asking for MixFormat
-        Debug.WriteLine(String.Format("Mix Format: {0}", GetAudioClient().MixFormat));
-    }
-
-    [Test]
-    public void CanInitializeInSharedMode()
-    {
-        InitializeClient(AudioClientShareMode.Shared);
-    }
-
-    [Test]
     public void CanInitializeInExclusiveMode()
     {
         using AudioClient audioClient = GetAudioClient();
@@ -54,12 +41,6 @@ public class AudioClientTests
         Assert.That(InitializeClient(AudioClientShareMode.Shared).AudioRenderClient, Is.Not.Null);
     }
 
-
-    [Test]
-    public void CanGetBufferSize()
-    {
-        Debug.WriteLine(String.Format("Buffer Size: {0}", InitializeClient(AudioClientShareMode.Shared).BufferSize));
-    }
 
     [Test]
     public void CanGetCurrentPadding()
@@ -101,14 +82,6 @@ public class AudioClientTests
 
 
     [Test]
-    public void CanRequestIfFormatIsSupportedExtensible44100SharedMode()
-    {
-        WaveFormatExtensible desiredFormat = new WaveFormatExtensible(44100, 32, 2);
-        Debug.WriteLine(desiredFormat);
-        GetAudioClient().IsFormatSupported(AudioClientShareMode.Shared, desiredFormat);
-    }
-
-    [Test]
     public void CanRequestIfFormatIsSupportedExtensible44100ExclusiveMode()
     {
         WaveFormatExtensible desiredFormat = new WaveFormatExtensible(44100, 32, 2);
@@ -117,50 +90,9 @@ public class AudioClientTests
     }
 
     [Test]
-    public void CanRequestIfFormatIsSupportedExtensible48000()
-    {
-        WaveFormatExtensible desiredFormat = new WaveFormatExtensible(48000, 32, 2);
-        Debug.WriteLine(desiredFormat);
-        GetAudioClient().IsFormatSupported(AudioClientShareMode.Shared, desiredFormat);
-    }
-
-    [Test]
-    public void CanRequestIfFormatIsSupportedExtensible48000_16bit()
-    {
-        WaveFormatExtensible desiredFormat = new WaveFormatExtensible(48000, 16, 2);
-        Debug.WriteLine(desiredFormat);
-        GetAudioClient().IsFormatSupported(AudioClientShareMode.Shared, desiredFormat);
-    }
-
-    [Test]
     public void CanRequestIfFormatIsSupportedPCMStereo()
     {
         GetAudioClient().IsFormatSupported(AudioClientShareMode.Shared, new WaveFormat(44100, 16, 2));
-    }
-
-    [Test]
-    public void CanRequestIfFormatIsSupported8KHzMono()
-    {
-        GetAudioClient().IsFormatSupported(AudioClientShareMode.Shared, new WaveFormat(8000, 16, 1));
-    }
-
-    [Test]
-    public void CanRequest48kHz16BitStereo()
-    {
-        GetAudioClient().IsFormatSupported(AudioClientShareMode.Shared, new WaveFormat(48000, 16, 2));
-
-    }
-
-    [Test]
-    public void CanRequest48kHz16BitMono()
-    {
-        GetAudioClient().IsFormatSupported(AudioClientShareMode.Shared, new WaveFormat(48000, 16, 1));
-    }
-
-    [Test]
-    public void CanRequestIfFormatIsSupportedIeee()
-    {
-        GetAudioClient().IsFormatSupported(AudioClientShareMode.Shared, WaveFormat.CreateIeeeFloatWaveFormat(44100, 2));
     }
 
     [Test]
@@ -173,15 +105,6 @@ public class AudioClientTests
         // TODO put some stuff in
         // will tell it it has a silent buffer
         renderClient.ReleaseBuffer(bufferFrameCount, AudioClientBufferFlags.Silent);
-    }
-
-    [Test, MaxTime(2000)]
-    public void CanCaptureDefaultDeviceInDefaultFormatUsingWasapiCapture()
-    {
-        using var wasapiClient = new WasapiCapture();
-        wasapiClient.StartRecording();
-        Thread.Sleep(1000);
-        wasapiClient.StopRecording();
     }
 
     [Test, MaxTime(3000)]

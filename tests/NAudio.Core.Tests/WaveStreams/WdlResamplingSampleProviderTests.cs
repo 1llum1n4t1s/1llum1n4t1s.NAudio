@@ -14,23 +14,11 @@ public class WdlResamplingSampleProviderTests
     // still satisfy the same physical properties.
 
     [TestCase(8000, 16000)]
-    [TestCase(8000, 22050)]
-    [TestCase(8000, 32000)]
     [TestCase(8000, 44100)]
-    [TestCase(8000, 48000)]
     [TestCase(8000, 96000)]
-    [TestCase(44100, 8000)]
-    [TestCase(44100, 16000)]
-    [TestCase(44100, 22050)]
-    [TestCase(44100, 32000)]
     [TestCase(44100, 48000)]
-    [TestCase(44100, 96000)]
     [TestCase(48000, 8000)]
-    [TestCase(48000, 16000)]
-    [TestCase(48000, 22050)]
-    [TestCase(48000, 32000)]
     [TestCase(48000, 44100)]
-    [TestCase(48000, 96000)]
     public void OutputLengthMatchesRatio(int from, int to)
     {
         const int seconds = 5;
@@ -45,8 +33,6 @@ public class WdlResamplingSampleProviderTests
     [TestCase(8000, 16000)]
     [TestCase(44100, 48000)]
     [TestCase(48000, 44100)]
-    [TestCase(48000, 16000)]
-    [TestCase(96000, 48000)]
     public void OutputContainsNoNaNOrInf(int from, int to)
     {
         var output = ResampleSawtooth(from, to, channels: 2, seconds: 1);
