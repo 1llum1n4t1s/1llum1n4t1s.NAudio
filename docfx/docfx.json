@@ -54,7 +54,9 @@
           "**/toc.yml"
         ],
         "exclude": [
-          "Architecture/**"
+          "Architecture/**",
+          "agents/**",
+          "design/**"
         ],
         "src": "../Docs",
         "dest": "docs"
