@@ -9,6 +9,8 @@ GitHub Release にはこの `CHANGELOG.md` を使用します。
 
 ## [Unreleased]
 
+## [4.0.12] - 2026-12-13
+
 ### Changed
 
 - upstream NAudio `main` の `0776b81a` までを取り込みました。
@@ -28,7 +30,6 @@ GitHub Release にはこの `CHANGELOG.md` を使用します。
 - `WasapiRecorder.CaptureAsync` の内部の `await` が呼び出し元の同期コンテキスト（UI スレッドなど）へ戻っていた問題を修正しました。
 - `ResamplerDmoStream` のコンストラクターが形式検証などで失敗したとき、作成済みの DMO（COM オブジェクト）が解放されない問題を修正しました。
 - `NAudio.MacOS` の `PropertyListenerHandle` で、リスナーの登録が失敗したとき、内部の辞書に handler が残り続ける問題を修正しました。
-
 - `WasapiOut` / `WasapiPlayer` の `Dispose` が、停止済みでも再生スレッドの終了（`PlaybackStopped` ハンドラーを含む）を待たずに返ることがある問題を修正しました。(#970, #1521)
 - `WaveOut` / `WaveOutWindow` の `Stop()` の後にバッファーが再びデバイスへ積まれ、破棄時の解放に失敗することがある問題を修正しました。(#1515, #1516)
 - 形式ヒントなしの MP4 / FLAC ストリームを Media Foundation へ渡すとき、末尾付近の偶然の一致で `audio/mp3` と誤判定されることがある問題を修正しました（Ogg・MP4・FLAC を先に判定し、MP3 は最後に調べます）。

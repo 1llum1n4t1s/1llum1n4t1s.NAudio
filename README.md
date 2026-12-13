@@ -34,13 +34,13 @@ Windows アプリでは meta-package が簡単です。TFM は `net11.0-windows`
 （`net11.0` では Core と MIDI だけが選ばれます）。
 
 ```xml
-<PackageReference Include="1llum1n4t1s.NAudio" Version="4.0.11" />
+<PackageReference Include="1llum1n4t1s.NAudio" Version="4.0.12" />
 ```
 
 Native AOT では必要な package だけを参照します（`.Wasapi` は `NAudio.Core` を推移参照）。
 
 ```xml
-<PackageReference Include="1llum1n4t1s.NAudio.Wasapi" Version="4.0.11" />
+<PackageReference Include="1llum1n4t1s.NAudio.Wasapi" Version="4.0.12" />
 ```
 
 ## Process Loopback Capture
