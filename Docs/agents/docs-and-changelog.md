@@ -15,7 +15,7 @@
 
 - 新しいチュートリアルは `Docs/toc.yml` にも追加する。未掲載の `Docs/*.md` があると CI が失敗する
 - ローカル確認: `dotnet run --project .github/scripts/CheckDocsToc.csproj`
-- `Docs/Architecture/` は公開対象外
+- `Docs/Architecture/`・`Docs/agents/`・`Docs/design/` は `docfx/docfx.json` の `exclude` で公開対象外にしている。これらは `Docs/` の外へリンクするため、対象に含めると `--warningsAsErrors` の InvalidFileLink で CI が失敗する。`Docs/` 配下に作業者向け文書のフォルダーを足すときは `exclude` にも追加する
 
 ## PR ラベル
 
